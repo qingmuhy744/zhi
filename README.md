@@ -15,6 +15,7 @@
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4.svg?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Design](https://img.shields.io/badge/Design-Material%203-7C4DFF.svg?logo=materialdesign&logoColor=white)](https://m3.material.io/)
 [![Server](https://img.shields.io/badge/Server-Go%201.23%2B-00ADD8.svg?logo=go&logoColor=white)](server/)
+[![Worker](https://img.shields.io/badge/Serverless-Cloudflare%20Workers%20%2B%20D1-F38020.svg?logo=cloudflareworkers&logoColor=white)](worker/)
 [![Push Engine](https://img.shields.io/badge/Engine-FCM%20HTTP%20v1-FFCA28.svg?logo=firebase&logoColor=black)](docs/FIREBASE_SETUP.md)
 [![Memory](https://img.shields.io/badge/Memory-%3C20MB%20RAM-informational.svg?logo=docker&logoColor=white)](server/)
 [![Vibe](https://img.shields.io/badge/Vibe-Rock%20%26%20Wild-ff69b4.svg)](https://github.com/qingmuhy744/wildstring)
@@ -58,7 +59,9 @@
 - 🌐 **双服务器模式，来去自由**：
   - **默认公共服务 (`https://push.qingmuhy.com`)**：内置预配官方公共网关，开箱即用，免去服务器搭建与域名备案的折腾；配合方案 C（E2EE 端到端加密），公网网关零知识盲转发密文，安全与便利兼得。直接打开根路径会返回一段中英双语纯文本，里面是 GitHub 和文档地址。
   - **自建私有服务器**：App 设置里随时切成自己的私有域名（如 `https://push.yourdomain.com` 或内网 IP），数据与通道全由自己掌控，彻底告别商业服务关停跑路的焦虑。
-- 📦 **轻到不能再轻的服务端**：纯 Go 编写 + 纯 Go 内嵌式 SQLite，编译出来的单一可执行文件只有 **18MB**，容器内存占用 **< 20MB**。哪怕是 512MB 内存的远古小鸡也能轻松拉起。
+- 📦 **双形态轻量化服务端（Go / Cloudflare Workers）**：
+  - **Go 单二进制 / Docker**：纯 Go 编写 + 纯 Go 内嵌式 SQLite，单一可执行文件约 **18MB**，内存占用 **< 20MB**，512MB 小鸡也能轻松拉起。
+  - **Cloudflare Workers + D1（Serverless 零运维）**：零第三方运行时依赖，压缩产物仅 **~18KB**，支持一键部署到 Cloudflare 免费套餐（每日 10 万次请求硬上限不扣费），推送网关彻底脱离单台 VPS 单点故障。
 - 🎨 **现代 Android 原生体验 (`v0.1.4`)**：
   - 包名：`com.zhi.app`
   - 技术栈：Kotlin + Jetpack Compose + Material 3 + Room 数据库 + Coroutines / Flow。
@@ -100,6 +103,12 @@ zhi/
 │   ├── Dockerfile                   # 发布镜像的构建文件，部署机不使用
 │   ├── compose.yaml                 # 拉取 GHCR 镜像，相对挂载数据、配置和密钥
 │   └── config.example.yaml          # 配置文件模板
+├── worker/                          # Cloudflare Workers + D1 Serverless 服务端（零运维一键部署）
+│   ├── src/                         # 纯 TypeScript + Web Crypto RS256 FCM 推送器与 Bark 路由
+│   ├── migrations/                  # D1 SQLite 建表迁移脚本
+│   ├── test/                        # 基于 @cloudflare/vitest-plugin 的 workerd 运行时测试
+│   ├── wrangler.jsonc               # Wrangler 与一键部署默认配置
+│   └── README.md                    # Cloudflare Workers 部署按钮与配置说明
 ├── docs/
 │   ├── API.md                       # Bark 兼容接口说明与多语言调用示例
 │   ├── DEPLOY.md                    # Docker / 二进制 / Nginx HTTPS 自建部署指南
@@ -205,6 +214,14 @@ docker compose up -d
 ```
 镜像是 `ghcr.io/qingmuhy744/zhi-server:v0.1.4`。部署机器只拉取，不编译。数据、配置和 Firebase 密钥用相对路径挂在 `server/` 旁边。详细步骤和反代配置见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
+#### Cloudflare Workers + D1（Serverless 零运维）
+
+不想维护 VPS 的话，可以直接部署 [worker/](worker/) 到 Cloudflare Workers 免费套餐（全球边缘高可用，避免告警推送与业务机同生共死）：
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/qingmuhy744/zhi/tree/main/worker)
+
+完整步骤（CLI 部署、自定义域名、多环境与 Secret 配置）见 [worker/README.md](worker/README.md) 与 [docs/DEPLOY.md](docs/DEPLOY.md)。
+
 ---
 
 ### 2. Android 客户端打包与安装
@@ -225,13 +242,64 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
-## 🛠 自建私有化与独立 FCM
+## 🛠 私有化部署指南（自建网关与独立 FCM）
 
-如果你不想让任何第三方网关经手你的告警：
-1. 按照 [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) 在 Firebase 控制台免费创建自己的项目，拿到 `google-services.json`（给客户端）与 `firebase-service-account.json`（给服务端）。
-2. 在自己的 VPS 上启动 `zhi-server`。
-3. 打开手机 **Zhi App -> 设置 -> 推送服务器**，选「**自建私有服务器**」，填入你的公网域名，点击测试并同步。
-4. 此时你的手机和服务器之间形成完全闭环的私有专属通道。
+如果你希望彻底掌握推送链路与设备数据，不经过任何第三方网关，可以按下面 4 步完成完全闭环的私有化部署。
+
+> **核心前提（避免 `SenderId mismatch`）**：
+> Firebase 要求客户端 APK 内置的 `google-services.json` 与服务端使用的 `firebase-service-account.json` 必须来自**同一个 Firebase 项目**。
+> - **完全私有化（推荐硬核自建）**：创建自己的 Firebase 项目 → 用自己的 `google-services.json` 打包 APK → 用配套的 `firebase-service-account.json` 部署自己的服务端。
+> - **免编译省心方案**：直接使用官方 Release APK + 官方公共网关 `https://push.qingmuhy.com`，在 App 设置中开启 **方案 C（E2EE 端到端加密）**，公共网关只盲转发密文，同样无法看到任何通知内容。
+
+### 第一步：准备独立 Firebase 凭证与客户端 APK
+1. 按照 [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) 在 Firebase 控制台免费创建项目，获取：
+   - 客户端配置：`google-services.json`
+   - 服务端密钥：`firebase-service-account.json`
+2. 将 `google-services.json` 覆盖到 `android/app/google-services.json`，编译并安装属于你自己的客户端：
+   ```bash
+   cd android
+   ./gradlew assembleRelease
+   ```
+
+### 第二步：部署私有推送服务端（二选一）
+
+#### 方案 A：Cloudflare Workers + D1（零成本 Serverless，推荐）
+无需购买和维护 VPS，全球边缘高可用，Cloudflare Free 套餐每日 10 万次 Worker 请求与 500 万次 D1 读 / 10 万次写（硬上限不扣费）：
+
+- **一键部署**：点击下方按钮自动创建 Worker 与 D1 数据库并执行迁移，部署后在 Cloudflare Dashboard → **Settings → Variables and Secrets** 添加 Secret `FIREBASE_SERVICE_ACCOUNT_JSON`（粘贴 `firebase-service-account.json` 全文），再绑定你的自定义域名（如 `push.yourdomain.com`）：
+
+  [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/qingmuhy744/zhi/tree/main/worker)
+
+- **Wrangler CLI 部署**：
+  ```bash
+  cd worker
+  npm install
+  npx wrangler d1 create zhi-push-db
+  npm run db:migrate:remote
+  npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON < ../server/firebase-service-account.json
+  npm run deploy
+  ```
+  如需区分 `dev` / `prod` 多环境并绑定自定义域名，可复制 [worker/wrangler.deploy.example.jsonc](worker/wrangler.deploy.example.jsonc) 为 `worker/wrangler.local.jsonc`（已加入 `.gitignore`），详见 [worker/README.md](worker/README.md)。
+
+#### 方案 B：VPS / Docker Compose 自建（Go + SQLite）
+适合已有服务器或内网环境：
+```bash
+mkdir -p zhi/data && cd zhi
+# 放入 compose.yaml、config.yaml（由 server/config.example.yaml 复制）与 firebase-service-account.json
+docker compose pull
+docker compose up -d
+```
+再用 Caddy 或 Nginx 挂上 HTTPS 反代域名，完整配置见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+
+### 第三步：客户端接入自建服务器
+1. 打开手机 **Zhi App -> 设置 -> 推送服务器**，切换到「**自建私有服务器**」。
+2. 填入你的 HTTPS 域名（如 `https://push.yourdomain.com`）。
+3. 点击「**测试连接**」确认返回 `200 OK`，再点击「**保存并同步**」将当前设备的 FCM Token 注册到你自己的服务端。
+
+### 第四步：安全加固建议
+- **保护 `/metrics`**：Workers 版可额外配置 Secret `METRICS_TOKEN`（启用 Bearer 鉴权）；VPS 版建议通过 Nginx / Caddy 仅对本机或内网放行 `/metrics`。
+- **关闭 `*.workers.dev` 与配置限速**：Workers 绑定自定义域名后，在 Cloudflare 控制台关闭默认 `*.workers.dev` 子域并配合区域 Rate Limiting，防止恶意刷请求。
+- **敏感消息叠加 E2EE**：即使已私有化部署，高度敏感告警仍建议开启方案 C（AES-256-GCM），连 FCM 通道本身也只能看到密文。
 
 ---
 

@@ -27,3 +27,13 @@ server/firebase-service-account.json
 .env.*
 *.jks
 *.keystore
+
+# Cloudflare Worker local & build artifacts
+worker/dist/
+worker/node_modules/
+worker/.wrangler/
+worker/.cloudflare/
+worker/.dev.vars
+worker/.dev.vars.*
+!worker/.dev.vars.example
+worker/wrangler.local.jsonc

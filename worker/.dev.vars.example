@@ -1,0 +1,13 @@
+# Copy to .dev.vars for local `npm run dev` testing.
+# Leave unset to run in MOCK / TEST mode without sending real FCM requests.
+#
+# Option A (recommended): full Firebase service account JSON on a single line
+# FIREBASE_SERVICE_ACCOUNT_JSON='{"type":"service_account","project_id":"...","client_email":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"}'
+#
+# Option B: split fields (useful when pasting secrets in the Cloudflare Dashboard)
+# FCM_PROJECT_ID=your-firebase-project-id
+# FCM_CLIENT_EMAIL=firebase-adminsdk-xxx@your-firebase-project-id.iam.gserviceaccount.com
+# FCM_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+#
+# Optional: protect GET /metrics with `Authorization: Bearer <token>`
+# METRICS_TOKEN=your-metrics-bearer-token

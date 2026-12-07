@@ -38,6 +38,31 @@ jobs:
           go test ./...
           go build -v -o zhi-server .
 
+  worker:
+    name: Build & Test Worker (Cloudflare)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, test, and dry-run build
+        run: |
+          npm run typecheck
+          npm test
+          npx wrangler deploy --dry-run
+
   image:
     name: Build Server Image
     runs-on: ubuntu-latest
