@@ -19,6 +19,8 @@ buildscript {
             substitute(module("org.jdom:jdom2")).using(module("org.jdom:jdom2:2.0.6.1"))
             substitute(module("org.apache.commons:commons-lang3")).using(module("org.apache.commons:commons-lang3:3.22.0"))
             substitute(module("org.apache.httpcomponents:httpclient")).using(module("org.apache.httpcomponents:httpclient:4.5.14"))
+            // AGP sdk-common still requests 33.4.0-jre (GHSA-xxph-c9ww-hj94, <= 33.7.1-jre).
+            substitute(module("com.google.guava:guava")).using(module("com.google.guava:guava:33.8.0-jre"))
         }
     }
     dependencies {
@@ -29,6 +31,7 @@ buildscript {
         classpath("org.jdom:jdom2:2.0.6.1")
         classpath("org.apache.commons:commons-lang3:3.22.0")
         classpath("org.apache.httpcomponents:httpclient:4.5.14")
+        classpath("com.google.guava:guava:33.8.0-jre")
     }
 }
 
@@ -43,6 +46,8 @@ subprojects {
             substitute(module("com.google.android.gms:play-services-basement")).using(module("com.google.android.gms:play-services-basement:18.9.0"))
             substitute(module("org.apache.commons:commons-lang3")).using(module("org.apache.commons:commons-lang3:3.22.0"))
             substitute(module("org.apache.httpcomponents:httpclient")).using(module("org.apache.httpcomponents:httpclient:4.5.14"))
+            // Keep the app graph on the same patched Guava if a library requests an older jar.
+            substitute(module("com.google.guava:guava")).using(module("com.google.guava:guava:33.8.0-jre"))
         }
     }
 }
