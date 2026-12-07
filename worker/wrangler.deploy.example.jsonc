@@ -1,0 +1,65 @@
+{
+  // Copy this file to wrangler.local.jsonc (gitignored) for personal multi-env deployment:
+  //   npx wrangler deploy -c wrangler.local.jsonc --env dev
+  //   npx wrangler deploy -c wrangler.local.jsonc
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "zhi-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zhi-push-db",
+      "database_id": "<YOUR_PROD_D1_DATABASE_ID>",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "push.example.com",
+      "custom_domain": true
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "zhi-push-dev",
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "zhi-push-dev-db",
+          "database_id": "<YOUR_DEV_D1_DATABASE_ID>",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "routes": [
+        {
+          "pattern": "push-dev.example.com",
+          "custom_domain": true
+        }
+      ]
+    }
+  }
+}

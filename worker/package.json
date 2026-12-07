@@ -1,0 +1,23 @@
+{
+  "name": "zhi-push-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:local:dev": "wrangler deploy -c wrangler.local.jsonc --env dev",
+    "deploy:local:prod": "wrangler deploy -c wrangler.local.jsonc --env=\"\"",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "types": "wrangler types",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.4",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  }
+}

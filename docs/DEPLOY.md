@@ -1,10 +1,30 @@
 # Zhi 服务端自建与部署指南 (Self-Hosted Guide)
 
-Zhi 服务端基于 Go 语言编写，采用纯 Go 内嵌式 SQLite，编译为单一无外部依赖的二进制文件（仅约 18MB），单容器内存占用小于 20MB，支持快速自建与低成本运行。
+Zhi 服务端同时提供 **Go 单二进制 / Docker**（适合 VPS 与内网自建）与 **Cloudflare Workers + D1**（适合零运维 Serverless 免费自建）两种形态，接口与协议完全一致。
 
 ---
 
-## 方式一：Docker Compose 拉取镜像 (推荐)
+## 方式零：Cloudflare Workers + D1（Serverless 零运维，推荐个人自建）
+
+如果你希望推送网关彻底脱离单台 VPS（避免服务器宕机时连告警都发不出来），推荐使用仓库内置的 [worker/](../worker/) 子项目部署到 Cloudflare Workers + D1 免费套餐：
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/qingmuhy744/zhi/tree/main/worker)
+
+1. 点击上方按钮自动创建 Worker 与 D1 数据库（自动执行 `migrations/0001_init.sql`），或通过 Wrangler CLI 手动部署：
+   ```bash
+   cd worker
+   npm install
+   npx wrangler d1 create zhi-push-db
+   npm run db:migrate:remote
+   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON < ../server/firebase-service-account.json
+   npm run deploy
+   ```
+2. 在 Cloudflare 控制台为 Worker 绑定自定义域名（例如 `push.yourdomain.com`），即自动获得全球边缘 HTTPS。
+3. 完整配置（多环境 `dev` / `prod`、拆分 `FCM_*` Secret、`METRICS_TOKEN` 保护及本地测试）见 [worker/README.md](../worker/README.md)。
+
+---
+
+## 方式一：Docker Compose 拉取镜像 (VPS 推荐)
 
 部署机器不编译。打 `v*` tag 时，发布工作流在 CI 通过后把 `server/` 打成多架构镜像，推到 GHCR。当前版本是 `ghcr.io/qingmuhy744/zhi-server:v0.1.4`，同一版本还有不带 `v` 的 `0.1.4`，没有预发布号的标签同时是 `latest`。镜像里只有程序，没有数据库，也没有 Firebase 密钥。
 
