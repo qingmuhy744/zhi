@@ -9,7 +9,11 @@ plugins {
 
 android {
     namespace = "com.zhi.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.zhi.app"
