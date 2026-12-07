@@ -39,7 +39,8 @@ subprojects {
             substitute(module("org.bouncycastle:bcpkix-jdk18on")).using(module("org.bouncycastle:bcpkix-jdk18on:1.85"))
             substitute(module("org.bouncycastle:bcutil-jdk18on")).using(module("org.bouncycastle:bcutil-jdk18on:1.85"))
             // firebase-iid-interop and firebase-measurement-connector still request 18.0.0.
-            substitute(module("com.google.android.gms:play-services-basement")).using(module("com.google.android.gms:play-services-basement:18.3.0"))
+            // firebase-messaging 26 (BoM 35.2.0) needs ApiMetadata from basement 18.9.0.
+            substitute(module("com.google.android.gms:play-services-basement")).using(module("com.google.android.gms:play-services-basement:18.9.0"))
             substitute(module("org.apache.commons:commons-lang3")).using(module("org.apache.commons:commons-lang3:3.18.0"))
             substitute(module("org.apache.httpcomponents:httpclient")).using(module("org.apache.httpcomponents:httpclient:4.5.14"))
         }
